@@ -1,0 +1,17 @@
+# Python 3.10+ required
+
+flask
+flet
+ipaddress
+threading
+re
+subprocess
+re
+os
+socket
+asyncio
+platform
+collections
+concurrent
+sys
+traceback

@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Falcon | پورت‌های باز</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0a0f1e 0%, #0c1222 100%);
+            font-family: 'Vazirmatn', 'Inter', Tahoma, sans-serif;
+            min-height: 100vh;
+            padding: 2rem;
+            position: relative;
+        }
+
+        /* decorative network background */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: radial-gradient(circle at 25% 40%, rgba(0, 255, 255, 0.03) 1.5px, transparent 1.5px),
+                              radial-gradient(circle at 70% 85%, rgba(100, 108, 255, 0.04) 1px, transparent 1px);
+            background-size: 48px 48px, 32px 32px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            position: relative;
+            z-index: 2;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* main glassmorphism card */
+        .main-card {
+            background: rgba(18, 25, 45, 0.75);
+            backdrop-filter: blur(14px);
+            border-radius: 2rem;
+            border: 1px solid rgba(72, 187, 255, 0.2);
+            box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.5), 0 0 0 0.5px rgba(56, 189, 248, 0.1) inset;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        /* header */
+        .header {
+            background: linear-gradient(135deg, rgba(30, 60, 114, 0.5) 0%, rgba(21, 45, 85, 0.7) 100%);
+            padding: 1.6rem 2rem;
+            border-bottom: 1px solid rgba(56, 189, 248, 0.3);
+            backdrop-filter: blur(4px);
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(120deg, #e0f2fe, #38bdf8, #818cf8);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header p {
+            color: #9ca3af;
+            font-size: 0.85rem;
+            margin-top: 8px;
+        }
+
+        /* stats section */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            padding: 1.8rem 2rem;
+            background: rgba(10, 16, 28, 0.4);
+            border-bottom: 1px solid rgba(71, 85, 105, 0.4);
+        }
+
+        .stat-item {
+            background: rgba(15, 25, 45, 0.6);
+            backdrop-filter: blur(4px);
+            border-radius: 1.2rem;
+            padding: 1.2rem;
+            text-align: center;
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            transition: all 0.25s;
+        }
+
+        .stat-item:hover {
+            transform: translateY(-3px);
+            border-color: #38bdf8;
+            background: rgba(30, 41, 59, 0.8);
+        }
+
+        .stat-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #b9e6ff, #7aa2f7);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            letter-spacing: 0.5px;
+        }
+
+        /* toolbar */
+        .toolbar {
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            border-bottom: 1px solid rgba(71, 85, 105, 0.4);
+            background: rgba(10, 16, 28, 0.2);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 0.7rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.6rem 1.4rem;
+            border-radius: 2rem;
+            font-family: 'Vazirmatn', 'Inter', sans-serif;
+            font-weight: 600;
+            font-size: 0.85rem;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(4px);
+            color: #e2e8f0;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn:hover {
+            background: #2d3a5e;
+            border-color: #38bdf8;
+            transform: translateY(-2px);
+        }
+
+        .search-box input {
+            background: rgba(15, 25, 45, 0.8);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            padding: 0.6rem 1rem;
+            border-radius: 2rem;
+            color: #e2e8f0;
+            font-family: 'Vazirmatn', monospace;
+            width: 260px;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        .search-box input:focus {
+            border-color: #38bdf8;
+            box-shadow: 0 0 8px rgba(56, 189, 248, 0.3);
+        }
+
+        .search-box input::placeholder {
+            color: #6c86a3;
+        }
+
+        /* table styles */
+        .table-wrapper {
+            padding: 1.5rem 2rem;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: center;
+            padding: 1rem 0.8rem;
+            color: #b9e6ff;
+            font-weight: 600;
+            font-size: 0.85rem;
+            border-bottom: 1px solid rgba(56, 189, 248, 0.3);
+            background: rgba(10, 16, 28, 0.3);
+        }
+
+        td {
+            padding: 1rem 0.8rem;
+            text-align: center;
+            border-bottom: 1px solid rgba(71, 85, 105, 0.3);
+            color: #cbd5e1;
+            font-size: 0.85rem;
+        }
+
+        tr:hover {
+            background: rgba(56, 189, 248, 0.05);
+        }
+
+        .ip-text {
+            font-family: monospace;
+            font-weight: 600;
+            color: #7aa2f7;
+        }
+
+        .port-text {
+            font-family: monospace;
+            background: rgba(56, 189, 248, 0.15);
+            padding: 0.2rem 0.7rem;
+            border-radius: 20px;
+            display: inline-block;
+        }
+
+        .badge-success {
+            background: rgba(34, 197, 94, 0.2);
+            color: #4ade80;
+            padding: 0.2rem 1rem;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            border: 1px solid rgba(74, 222, 128, 0.3);
+        }
+
+        .action-btn {
+            background: rgba(30, 41, 59, 0.6);
+            border: none;
+            border-radius: 2rem;
+            padding: 0.3rem 0.8rem;
+            margin: 0 3px;
+            cursor: pointer;
+            color: #cbd5e1;
+            transition: 0.2s;
+        }
+
+        .action-btn:hover {
+            background: #38bdf8;
+            color: #0a0f1e;
+        }
+
+        /* modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: rgba(18, 25, 45, 0.95);
+            backdrop-filter: blur(12px);
+            border-radius: 1.5rem;
+            width: 400px;
+            max-width: 90%;
+            border: 1px solid rgba(56, 189, 248, 0.5);
+            box-shadow: 0 20px 35px -10px black;
+        }
+
+        .modal-header {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid rgba(56, 189, 248, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h5 {
+            color: #38bdf8;
+            font-size: 1.2rem;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.8rem;
+            cursor: pointer;
+            color: #94a3b8;
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+            color: #e2e8f0;
+        }
+
+        .footer {
+            padding: 1rem 2rem;
+            text-align: center;
+            border-top: 1px solid rgba(71, 85, 105, 0.4);
+            font-size: 0.7rem;
+            color: #6c86a3;
+        }
+
+        @media (max-width: 680px) {
+            body {
+                padding: 1rem;
+            }
+            .stats {
+                grid-template-columns: 1fr 1fr;
+                gap: 0.8rem;
+                padding: 1rem;
+            }
+            .toolbar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .search-box input {
+                width: 100%;
+            }
+            th, td {
+                padding: 0.6rem;
+                font-size: 0.75rem;
+            }
+        }
+
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .main-card {
+            animation: fadeSlide 0.4s ease-out;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="main-card">
+        <div class="header">
+            <h1>
+                <span>🛡️</span> پورت‌های باز
+            </h1>
+            <p>لیست پورت‌های باز شناسایی شده در اسکن‌های اخیر شبکه</p>
+        </div>
+
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-icon">🌐</div>
+                <div class="stat-number" id="totalIPs">0</div>
+                <div class="stat-label">آیپی منحصر به فرد</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-icon">🔌</div>
+                <div class="stat-number" id="totalPorts">0</div>
+                <div class="stat-label">پورت باز</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-icon">⏱️</div>
+                <div class="stat-number" id="lastScan">-</div>
+                <div class="stat-label">آخرین اسکن</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-icon">📊</div>
+                <div class="stat-number" id="totalScans">0</div>
+                <div class="stat-label">کل رکوردها</div>
+            </div>
+        </div>
+
+        <div class="toolbar">
+            <div class="btn-group">
+                <button class="btn" onclick="refreshTable()">🔄 بروزرسانی</button>
+                <button class="btn" onclick="exportToCSV()">📥 خروجی CSV</button>
+                <button class="btn" onclick="printTable()">🖨️ چاپ</button>
+            </div>
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="🔍 جستجو در آیپی، پورت...">
+            </div>
+        </div>
+
+        <div class="table-wrapper">
+            <table id="portsTable">
+                <thead>
+                    <tr><th>#</th><th>آیپی</th><th>پورت</th><th>وضعیت</th><th>زمان اسکن</th><th>عملیات</th></tr>
+                </thead>
+                <tbody id="tableBody">
+                    <!-- dynamic data -->
+                </tbody>
+            </table>
+        </div>
+
+        <div class="footer">
+            <span>🔒 NetSecure | مانیتورینگ امنیت شبکه</span>
+            <span style="margin: 0 10px">|</span>
+            <span id="lastUpdate"></span>
+        </div>
+    </div>
+</div>
+
+<!-- modal -->
+<div id="detailsModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h5>📋 جزئیات پورت باز</h5>
+            <button class="close-btn" onclick="closeModal()">&times;</button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+        <div class="modal-footer" style="padding: 12px 20px; text-align: left;">
+            <button class="btn" onclick="closeModal()" style="background:#2d3a5e;">بستن</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // دریافت داده از فلاسک (Jinja2)
+    let portData = {{ res | tojson | safe }};
+    let currentFilter = '';
+
+    function renderTable() {
+        const tbody = document.getElementById('tableBody');
+        tbody.innerHTML = '';
+
+        let filteredData = portData;
+        if (currentFilter) {
+            filteredData = portData.filter(item =>
+                item[1].includes(currentFilter) ||
+                item[2].toString().includes(currentFilter) ||
+                item[4].includes(currentFilter)
+            );
+        }
+
+        if (filteredData.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:3rem;"><span style="font-size:3rem;">📭</span><p style="color:#7c9bcf;">هیچ پورت بازی یافت نشد</p></td></tr>`;
+        } else {
+            filteredData.forEach((item, idx) => {
+                const row = tbody.insertRow();
+                row.innerHTML = `
+                    <td>${idx + 1}</td>
+                    <td><span class="ip-text">🌐 ${item[1]}</span></td>
+                    <td><span class="port-text">🔌 ${item[2]}</span></td>
+                    <td><span class="badge-success">✅ ${item[3]}</span></td>
+                    <td>⏰ ${item[4]}</td>
+                    <td>
+                        <button class="action-btn" onclick="showDetails('${item[1]}', '${item[2]}', '${item[4]}')">🔍</button>
+                        <button class="action-btn" onclick="deleteRecord(${idx})">🗑️</button>
+                    </td>
+                `;
+            });
+        }
+        updateStats(filteredData);
+    }
+
+    function updateStats(data) {
+        const uniqueIPs = new Set(data.map(item => item[1]));
+        document.getElementById('totalIPs').innerHTML = uniqueIPs.size;
+        document.getElementById('totalPorts').innerHTML = data.length;
+        document.getElementById('totalScans').innerHTML = data.length;
+        if (data.length > 0) {
+            const lastTime = data[data.length-1][4];
+            document.getElementById('lastScan').innerHTML = lastTime.split(' ')[1] || lastTime;
+        } else {
+            document.getElementById('lastScan').innerHTML = '-';
+        }
+    }
+
+    document.getElementById('searchInput').addEventListener('keyup', (e) => {
+        currentFilter = e.target.value;
+        renderTable();
+    });
+
+    function refreshTable() {
+        location.reload();
+    }
+
+    function exportToCSV() {
+        let csv = "شناسه,آیپی,پورت,وضعیت,زمان اسکن\n";
+        portData.forEach((item, idx) => {
+            csv += `${idx+1},${item[1]},${item[2]},${item[3]},${item[4]}\n`;
+        });
+        const blob = new Blob(["\uFEFF" + csv], {type: 'text/csv;charset=utf-8;'});
+        const link = document.createElement('a');
+        const url = URL.createObjectURL(blob);
+        link.href = url;
+        link.setAttribute('download', 'open_ports_netsecure.csv');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+    }
+
+    function printTable() {
+        const printContent = document.querySelector('.table-wrapper').cloneNode(true);
+        const win = window.open('', '_blank');
+        win.document.write(`
+            <html dir="rtl">
+            <head><title>گزارش پورت‌های باز</title>
+            <style>
+                body { font-family: Vazirmatn, Tahoma; padding: 20px; direction: rtl; background: white; }
+                table { width: 100%; border-collapse: collapse; }
+                th, td { border: 1px solid #ccc; padding: 8px; text-align: center; }
+                th { background: #1e3c72; color: white; }
+                .badge-success { background: #d4edda; padding: 2px 12px; border-radius: 20px; }
+            </style>
+            </head>
+            <body><h2 style="text-align:center;">NetSecure - لیست پورت‌های باز</h2>
+            <p style="text-align:center;">تاریخ چاپ: ${new Date().toLocaleString('fa-IR')}</p>
+            ${printContent.innerHTML}
+            </body></html>
+        `);
+        win.document.close();
+        win.print();
+        win.close();
+    }
+
+    function showDetails(ip, port, time) {
+        const modalBody = document.getElementById('modalBody');
+        modalBody.innerHTML = `
+            <div style="text-align:center;">
+                <div style="font-size:3rem;">⚠️</div>
+                <p><strong>🌐 آیپی:</strong> ${ip}</p>
+                <p><strong>🔌 پورت:</strong> ${port}</p>
+                <p><strong>وضعیت:</strong> <span class="badge-success">باز</span></p>
+                <p><strong>⏱️ زمان اسکن:</strong> ${time}</p>
+                <hr style="background:#334155;">
+                <p style="font-size:0.75rem; color:#94a3b8;">پیشنهاد: بررسی امنیتی و محدودیت دسترسی</p>
+            </div>
+        `;
+        document.getElementById('detailsModal').classList.add('show');
+    }
+
+    function closeModal() {
+        document.getElementById('detailsModal').classList.remove('show');
+    }
+
+    function deleteRecord(index) {
+        if (confirm('⚠️ آیا از حذف این رکورد اطمینان دارید؟')) {
+            fetch(`/delete_port/${index}`, {
+                method: 'DELETE',
+                headers: {'Content-Type': 'application/json'}
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) location.reload();
+                else alert('خطا در حذف رکورد');
+            })
+            .catch(() => alert('خطا در ارتباط با سرور'));
+        }
+    }
+
+    document.getElementById('detailsModal').addEventListener('click', (e) => {
+        if (e.target === document.getElementById('detailsModal')) closeModal();
+    });
+
+    // initial render
+    renderTable();
+    document.getElementById('lastUpdate').innerHTML = `آخرین بروزرسانی: ${new Date().toLocaleString('fa-IR')}`;
+</script>
+</body>
+</html>

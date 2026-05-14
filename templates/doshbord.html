@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Falcon | داشبورد مدیریت شبکه</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0a0f1e 0%, #0c1222 100%);
+            font-family: 'Vazirmatn', 'Inter', Tahoma, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            position: relative;
+        }
+
+        /* decorative network nodes */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: radial-gradient(circle at 25% 40%, rgba(0, 255, 255, 0.03) 1.5px, transparent 1.5px),
+                              radial-gradient(circle at 70% 85%, rgba(100, 108, 255, 0.04) 1px, transparent 1px);
+            background-size: 48px 48px, 32px 32px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* main card container with glassmorphism */
+        .dashboard-container {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .context {
+            background: rgba(18, 25, 45, 0.75);
+            backdrop-filter: blur(14px);
+            border-radius: 2rem;
+            padding: 2rem 2.2rem;
+            border: 1px solid rgba(72, 187, 255, 0.2);
+            box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.5), 0 0 0 0.5px rgba(56, 189, 248, 0.1) inset;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            background: linear-gradient(120deg, #e0f2fe, #38bdf8, #818cf8);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            margin-bottom: 1.2rem;
+            letter-spacing: -0.3px;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        h1::before {
+            content: "🌐";
+            font-size: 2rem;
+            background: none;
+            -webkit-background-clip: unset;
+            color: #38bdf8;
+        }
+
+        /* user status card */
+        .user-card {
+            background: rgba(10, 16, 28, 0.7);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            margin: 1.8rem 0;
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            transition: transform 0.2s, border-color 0.2s;
+            box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.3);
+        }
+
+        .user-card:hover {
+            border-color: #38bdf8;
+            background: rgba(15, 25, 45, 0.8);
+        }
+
+        .user-label {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 500;
+            color: #7c9bcf;
+            margin-bottom: 0.6rem;
+        }
+
+        .email-value {
+            font-size: 1.5rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #b9e6ff, #7aa2f7);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            word-break: break-all;
+            display: inline-block;
+            border-bottom: 2px dotted rgba(56, 189, 248, 0.4);
+            padding-bottom: 4px;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(34, 197, 94, 0.15);
+            padding: 0.4rem 1rem;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #4ade80;
+            margin-top: 12px;
+            border: 1px solid rgba(74, 222, 128, 0.3);
+        }
+
+        .no-info {
+            background: rgba(185, 28, 28, 0.2);
+            backdrop-filter: blur(4px);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            color: #ffb4a2;
+            font-weight: 500;
+            border-right: 4px solid #f97316;
+            text-align: center;
+            margin: 1.8rem 0;
+        }
+
+        /* button grid & modern styling */
+        .action-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .net-btn {
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            padding: 0.85rem 1.8rem;
+            border-radius: 3rem;
+            font-family: 'Vazirmatn', 'Inter', sans-serif;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: #e2e8f0;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            letter-spacing: 0.3px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .net-btn i {
+            font-style: normal;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .net-btn:hover {
+            background: #2d3a5e;
+            border-color: #38bdf8;
+            transform: translateY(-3px);
+            color: white;
+            box-shadow: 0 12px 20px -12px rgba(0, 180, 255, 0.3);
+        }
+
+        .logout-special {
+            background: rgba(220, 53, 69, 0.2);
+            border-color: rgba(220, 53, 69, 0.5);
+            color: #ffb4a2;
+        }
+
+        .logout-special:hover {
+            background: #b91c2c;
+            border-color: #ff6b6b;
+            color: white;
+            box-shadow: 0 8px 18px -6px rgba(220, 53, 69, 0.5);
+        }
+
+        /* Metrics / mini network stats (cosmetic) */
+        .network-stats {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 2rem;
+            padding-top: 0.8rem;
+            border-top: 1px solid rgba(71, 85, 105, 0.4);
+        }
+
+        .stat-item {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 0.5rem 1rem;
+            border-radius: 40px;
+            font-size: 0.7rem;
+            color: #94a3b8;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .stat-dot {
+            width: 8px;
+            height: 8px;
+            background: #22c55e;
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 0 5px #22c55e;
+        }
+
+        /* responsive tweaks */
+        @media (max-width: 680px) {
+            body {
+                padding: 1rem;
+            }
+            .context {
+                padding: 1.5rem;
+            }
+            h1 {
+                font-size: 1.6rem;
+            }
+            .email-value {
+                font-size: 1.2rem;
+            }
+            .net-btn {
+                padding: 0.65rem 1.2rem;
+                font-size: 0.85rem;
+            }
+            .action-grid {
+                gap: 0.7rem;
+            }
+        }
+
+        /* pulse animation for status */
+        @keyframes gentlePulse {
+            0% { opacity: 0.6; box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.2);}
+            100% { opacity: 1; box-shadow: 0 0 0 6px rgba(56, 189, 248, 0);}
+        }
+
+        .user-card {
+            animation: gentlePulse 2s infinite ease-out;
+        }
+    </style>
+</head>
+<body>
+<div class="dashboard-container">
+    <div class="context">
+        <h1>Falcon پنل</h1>
+        <p style="color:#9ca3af; margin-bottom: 8px; font-size: 0.9rem;">مدیریت یکپارچه | بررسی پورت‌ها و لاگ‌ها</p>
+
+        <!-- user info dynamic with enhanced style -->
+        {% if user %}
+            <div class="user-card">
+                <div class="user-label">🔐 نشست فعال</div>
+                <div>
+                    <span class="email-value">{{ user }}</span>
+                </div>
+                <div class="status-badge">
+                    <span>✅</span> احراز هویت شده
+                </div>
+                <div style="font-size: 0.75rem; margin-top: 12px; color:#6c86a3;">شماره جلسه: ••••  {{ range(1,10000) | random | int if user else '' }} </div>
+            </div>
+        {% else %}
+            <div class="no-info">
+                ⚠️ دسترسی محدود | اطلاعات کاربر یافت نشد
+                <div style="font-size:0.75rem; margin-top: 8px;">لطفاً دوباره وارد شوید</div>
+            </div>
+        {% endif %}
+
+        <!-- action bar for network tasks -->
+        <div class="action-grid">
+            <a href="/logout" class="net-btn logout-special">
+                <i>🚪</i> خروج از سیستم
+            </a>
+            <a href="/open_port" class="net-btn">
+                <i>🔌</i> پورت‌های باز
+            </a>
+            <a href="/ip_history" class="net-btn">
+                <i>🌍</i> IP‌های شبکه
+            </a>
+            <a href="/win_sec" class="net-btn">
+                <i>📜</i> لاگ‌های ویندوز
+            </a>
+                        <a href="/register" class="net-btn">
+                <i>📜</i>  ثبت نام
+            </a>
+        </div>
+
+        <!-- mini network dashboard statistics (just for atmosphere) -->
+        <div class="network-stats">
+            <div class="stat-item"><span class="stat-dot"></span> وضعیت: آنلاین</div>
+            <div class="stat-item"><span>🖥️</span> مانیتورینگ پویا</div>
+            <div class="stat-item"><span>🔒</span> امنیت پیشرفته</div>
+            <div class="stat-item"><span>📡</span> NetFlow آماده</div>
+        </div>
+        <div style="margin-top: 18px; font-size: 0.7rem; color:#4b556b; text-align:center;">
+            NetOps Dashboard v2.1 | نظارت فعال بر ترافیک
+        </div>
+    </div>
+</div>
+
+<!-- Optional simple JS to make interactive hover effects / optional, no backend changes -->
+<script>
+    (function() {
+        // just a mild dynamic effect for the dashboard: adding realtime timestamp placeholder
+        const footerDiv = document.querySelector('.network-stats');
+        if(footerDiv && !document.querySelector('.custom-timestamp')) {
+            const timeSpan = document.createElement('div');
+            timeSpan.className = 'stat-item custom-timestamp';
+            timeSpan.style.display = 'flex';
+            timeSpan.style.alignItems = 'center';
+            timeSpan.style.gap = '6px';
+            const updateTime = () => {
+                const now = new Date();
+                const formatted = now.toLocaleTimeString('fa-IR', { hour: '2-digit', minute:'2-digit', second:'2-digit' });
+                timeSpan.innerHTML = `<span>⏱️</span> ${formatted}`;
+            };
+            updateTime();
+            setInterval(updateTime, 1000);
+            footerDiv.appendChild(timeSpan);
+        }
+    })();
+</script>
+</body>
+</html>

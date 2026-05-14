@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Falcon | آخرین اسکن شبکه</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0a0f1e 0%, #0c1222 100%);
+            font-family: 'Vazirmatn', 'Inter', Tahoma, sans-serif;
+            min-height: 100vh;
+            padding: 2rem;
+            position: relative;
+        }
+
+        /* network background pattern */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: radial-gradient(circle at 25% 40%, rgba(0, 255, 255, 0.03) 1.5px, transparent 1.5px),
+                              radial-gradient(circle at 70% 85%, rgba(100, 108, 255, 0.04) 1px, transparent 1px);
+            background-size: 48px 48px, 32px 32px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            position: relative;
+            z-index: 2;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* header glassmorphism */
+        .header {
+            background: rgba(18, 25, 45, 0.65);
+            backdrop-filter: blur(12px);
+            border-radius: 1.5rem;
+            padding: 1.5rem 2rem;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            box-shadow: 0 8px 20px -8px rgba(0,0,0,0.3);
+        }
+
+        .header h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            background: linear-gradient(120deg, #e0f2fe, #38bdf8, #818cf8);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header h1::before {
+            content: "📡";
+            font-size: 2rem;
+            background: none;
+            -webkit-background-clip: unset;
+            color: #38bdf8;
+        }
+
+        /* scan card main */
+        .scan-card {
+            background: rgba(18, 25, 45, 0.75);
+            backdrop-filter: blur(14px);
+            border-radius: 2rem;
+            border: 1px solid rgba(72, 187, 255, 0.2);
+            box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.5), 0 0 0 0.5px rgba(56, 189, 248, 0.1) inset;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .scan-header {
+            background: linear-gradient(135deg, rgba(30, 60, 114, 0.5) 0%, rgba(21, 45, 85, 0.7) 100%);
+            padding: 1.3rem 2rem;
+            border-bottom: 2px solid #38bdf8;
+        }
+
+        .scan-header h2 {
+            color: #b9e6ff;
+            font-size: 1.4rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .scan-content {
+            padding: 1.8rem 2rem;
+        }
+
+        /* stats grid */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.2rem;
+            margin-bottom: 2rem;
+        }
+
+        .info-card {
+            background: rgba(15, 25, 45, 0.6);
+            backdrop-filter: blur(4px);
+            padding: 1.2rem;
+            border-radius: 1.2rem;
+            border-right: 3px solid #38bdf8;
+            transition: all 0.2s;
+        }
+
+        .info-card:hover {
+            background: rgba(30, 41, 59, 0.7);
+            transform: translateY(-2px);
+        }
+
+        .info-card .label {
+            font-size: 0.7rem;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.5rem;
+        }
+
+        .info-card .value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #b9e6ff, #7aa2f7);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        /* section title */
+        .section-title {
+            color: #38bdf8;
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin: 1.5rem 0 1rem 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-right: 2px solid #38bdf8;
+            padding-right: 12px;
+        }
+
+        /* table */
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        .devices-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .devices-table th {
+            text-align: center;
+            padding: 1rem 0.8rem;
+            background: rgba(10, 16, 28, 0.6);
+            color: #b9e6ff;
+            font-weight: 600;
+            font-size: 0.8rem;
+            border-bottom: 1px solid rgba(56, 189, 248, 0.3);
+        }
+
+        .devices-table td {
+            padding: 1rem 0.8rem;
+            text-align: center;
+            border-bottom: 1px solid rgba(71, 85, 105, 0.3);
+            color: #cbd5e1;
+            font-size: 0.85rem;
+        }
+
+        .devices-table tr:hover {
+            background: rgba(56, 189, 248, 0.05);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.2rem 0.8rem;
+            border-radius: 2rem;
+            font-size: 0.7rem;
+            font-weight: 500;
+        }
+
+        .badge-success {
+            background: rgba(34, 197, 94, 0.2);
+            color: #4ade80;
+            border: 1px solid rgba(74, 222, 128, 0.3);
+        }
+
+        .badge-port {
+            background: rgba(237, 137, 54, 0.2);
+            color: #fbbf24;
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            display: inline-block;
+            margin: 2px 3px;
+            font-family: monospace;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #7c9bcf;
+        }
+
+        .empty-state div {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        code {
+            font-family: monospace;
+            background: rgba(0,0,0,0.3);
+            padding: 0.2rem 0.5rem;
+            border-radius: 8px;
+            color: #7aa2f7;
+        }
+
+        @media (max-width: 680px) {
+            body {
+                padding: 1rem;
+            }
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+            .devices-table th, .devices-table td {
+                padding: 0.6rem;
+                font-size: 0.7rem;
+            }
+            .scan-content {
+                padding: 1rem;
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .scan-card {
+            animation: fadeInUp 0.45s ease-out;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>آخرین اسکن شبکه</h1>
+        <p style="color:#9ca3af; margin-top: 8px; font-size: 0.85rem;">وضعیت لحظه‌ای دستگاه‌های متصل و پورت‌های باز</p>
+    </div>
+
+    <div id="scanDisplay"></div>
+</div>
+
+<script>
+    // دریافت داده از سرور (یک رکورد مفرد، نه آرایه)
+    const scanData = {{ res | tojson | safe }};
+
+    function formatDate(dateStr) {
+        if (!dateStr) return 'نامشخص';
+        try {
+            const date = new Date(dateStr);
+            if (isNaN(date.getTime())) return dateStr;
+            return new Intl.DateTimeFormat('fa-IR', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            }).format(date);
+        } catch (e) {
+            return dateStr;
+        }
+    }
+
+    function parseDevices(activeDevicesJson) {
+        if (!activeDevicesJson) return [];
+        try {
+            if (typeof activeDevicesJson === 'string') {
+                return JSON.parse(activeDevicesJson);
+            }
+            return activeDevicesJson;
+        } catch (e) {
+            console.error('Error parsing devices:', e);
+            return [];
+        }
+    }
+
+    function escapeHtml(text) {
+        if (!text) return 'نامشخص';
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    function displayScan(scan) {
+        const container = document.getElementById('scanDisplay');
+
+        if (!scan) {
+            container.innerHTML = `
+                <div class="scan-card">
+                    <div class="empty-state">
+                        <div>📭</div>
+                        <h3 style="color:#cbd5e1;">هیچ داده‌ای موجود نیست</h3>
+                        <p style="color:#7c9bcf;">هنوز اسکنی انجام نشده است</p>
+                    </div>
+                </div>
+            `;
+            return;
+        }
+
+        const devices = parseDevices(scan.active_devices);
+        const totalActive = devices.length;
+        const scannedCount = scan.total_ips_scanned || (devices.length > 0 ? 'نامشخص' : 0);
+
+        const html = `
+            <div class="scan-card">
+                <div class="scan-header">
+                    <h2>🔍 اسکن شماره ${scan.id || '—'}</h2>
+                </div>
+                <div class="scan-content">
+                    <div class="info-grid">
+                        <div class="info-card">
+                            <div class="label">⏰ زمان اسکن</div>
+                            <div class="value">${formatDate(scan.scan_time)}</div>
+                        </div>
+                        <div class="info-card">
+                            <div class="label">🌐 محدوده شبکه</div>
+                            <div class="value">${escapeHtml(scan.network_range) || 'نامشخص'}</div>
+                        </div>
+                        <div class="info-card">
+                            <div class="label">📊 آیپی‌های اسکن شده</div>
+                            <div class="value">${scannedCount}</div>
+                        </div>
+                        <div class="info-card">
+                            <div class="label">✅ دستگاه‌های فعال</div>
+                            <div class="value" style="color: #4ade80; background: none; -webkit-background-clip: unset;">${totalActive}</div>
+                        </div>
+                    </div>
+
+                    <div class="section-title">
+                        <span>📡</span> دستگاه‌های کشف شده <span style="color:#7aa2f7; font-size:0.8rem;">(${totalActive} دستگاه)</span>
+                    </div>
+
+                    ${devices.length > 0 ? `
+                        <div class="table-wrapper">
+                            <table class="devices-table">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>نام دستگاه</th>
+                                        <th>آیپی</th>
+                                        <th>مک آدرس</th>
+                                        <th>پورت‌های باز</th>
+                                        <th>اطلاعات سیستم</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${devices.map((device, idx) => `
+                                        <tr>
+                                            <td>${idx + 1}</td>
+                                            <td><strong>${escapeHtml(device.hostname) || '—'}</strong></td>
+                                            <td><code style="color:#7aa2f7;">${escapeHtml(device.ip) || 'نامشخص'}</code></td>
+                                            <td><span class="badge badge-success">${escapeHtml(device.mac_address) || 'نامشخص'}</span></td>
+                                            <td>
+                                                ${(device.open_ports && device.open_ports.length) ?
+                                                    device.open_ports.map(p => `<span class="badge-port">پورت ${p}</span>`).join(' ')
+                                                    : '<span style="color:#6c86a3;">—</span>'}
+                                            </td>
+                                            <td><small>${escapeHtml(device.system_info) || 'نامشخص'}</small></td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    ` : `
+                        <div class="empty-state" style="padding: 2rem;">
+                            <div>🔍</div>
+                            <p style="color:#9ca3af;">دستگاهی در این اسکن یافت نشد</p>
+                        </div>
+                    `}
+                </div>
+            </div>
+        `;
+
+        container.innerHTML = html;
+    }
+
+    // بارگذاری اولیه
+    displayScan(scanData);
+</script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>flask</title>
+    <style>
+
+    body {
+        margin: 0;
+        padding: 0;
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background-color: #f0f0f0;
+    }
+
+    form {
+        text-align: center;
+    }
+
+    input{
+        width: 240px;
+        height: 45px;
+        border-radius: 25px;
+        border: solid 1px ;
+        background-color: rgba(255, 255, 255, 0);
+        font-family: 'Vazir';
+        font-size: 11px;
+        padding: 5px;
+        padding-right: 10px;
+        margin: 10px;
+    }
+    .context{
+        padding: 30px;
+        padding-top: 50px;
+        padding-bottom: 50px;
+        border: solid 1px;
+        border-radius: 25px;
+    }
+
+    </style>
+</head>
+<body>
+    <div class="context">
+        <form action="{{ url_for('login') }}" method="post">
+            <input type="email" name="email" placeholder="ایمیل خود را وارد کنید : " dir="rtl" id="">
+            <br>
+            <input type="text" name="pass" placeholder="پسورد خود را وارد کنید : " dir="rtl" id="">
+            <br>
+            <input type="submit" value="لاگین">
+        </form>
+    </div>
+
+</body>
+</html>

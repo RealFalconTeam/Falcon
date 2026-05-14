@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Falcon | امنیت ویندوز & لاگ‌ها</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0a0f1e 0%, #0c1222 100%);
+            font-family: 'Vazirmatn', 'Inter', Tahoma, sans-serif;
+            min-height: 100vh;
+            padding: 1.5rem;
+            position: relative;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: radial-gradient(circle at 25% 40%, rgba(0, 255, 255, 0.03) 1.5px, transparent 1.5px),
+                              radial-gradient(circle at 70% 85%, rgba(100, 108, 255, 0.04) 1px, transparent 1px);
+            background-size: 48px 48px, 32px 32px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            position: relative;
+            z-index: 2;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        /* headers */
+        .header {
+            background: rgba(18, 25, 45, 0.65);
+            backdrop-filter: blur(12px);
+            border-radius: 1.5rem;
+            padding: 1.2rem 2rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid rgba(56, 189, 248, 0.25);
+        }
+
+        .header h1 {
+            font-size: 1.7rem;
+            font-weight: 700;
+            background: linear-gradient(120deg, #e0f2fe, #38bdf8, #818cf8);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        /* stats grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.8rem;
+        }
+
+        .stat-card {
+            background: rgba(15, 25, 45, 0.6);
+            backdrop-filter: blur(8px);
+            border-radius: 1.2rem;
+            padding: 1rem;
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(56, 189, 248, 0.5);
+            background: rgba(20, 35, 60, 0.7);
+        }
+
+        .stat-number {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #b9e6ff, #7aa2f7);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .stat-label {
+            font-size: 0.7rem;
+            color: #94a3b8;
+            margin-top: 5px;
+        }
+
+        /* main card */
+        .main-card {
+            background: rgba(18, 25, 45, 0.75);
+            backdrop-filter: blur(14px);
+            border-radius: 1.5rem;
+            border: 1px solid rgba(72, 187, 255, 0.2);
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, rgba(30, 60, 114, 0.5) 0%, rgba(21, 45, 85, 0.7) 100%);
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid #38bdf8;
+        }
+
+        .card-header h3 {
+            color: #b9e6ff;
+            font-size: 1.1rem;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            padding: 0.5rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: center;
+            padding: 0.8rem;
+            background: rgba(10, 16, 28, 0.5);
+            color: #7aa2f7;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 0.7rem;
+            text-align: center;
+            border-bottom: 1px solid rgba(71, 85, 105, 0.3);
+            color: #cbd5e1;
+            font-size: 0.75rem;
+        }
+
+        .badge-critical {
+            background: rgba(220, 53, 69, 0.2);
+            color: #f87171;
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .badge-high {
+            background: rgba(245, 158, 11, 0.2);
+            color: #fbbf24;
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+        }
+
+        .badge-medium {
+            background: rgba(59, 130, 246, 0.2);
+            color: #60a5fa;
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+        }
+
+        .badge-low {
+            background: rgba(34, 197, 94, 0.2);
+            color: #4ade80;
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 2rem;
+            color: #6c86a3;
+        }
+
+        .recommendations {
+            background: rgba(30, 50, 80, 0.4);
+            border-radius: 1rem;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+
+        .recommendation-item {
+            padding: 0.5rem;
+            color: #b9e6ff;
+            font-size: 0.8rem;
+            border-right: 2px solid #38bdf8;
+            margin-bottom: 0.5rem;
+        }
+
+        .scan-time {
+            font-size: 0.7rem;
+            color: #6c86a3;
+            margin-top: 0.5rem;
+            text-align: left;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background: rgba(30, 50, 80, 0.5);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            color: #94a3b8;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn.active {
+            background: #38bdf8;
+            color: white;
+            border-color: #38bdf8;
+        }
+
+        .tab-btn:hover {
+            background: rgba(56, 189, 248, 0.3);
+            color: #b9e6ff;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            body { padding: 0.8rem; }
+            th, td { font-size: 0.65rem; padding: 0.4rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>🛡️ Falcon | امنیت ویندوز</h1>
+        <p style="color:#9ca3af; font-size:0.8rem;">تحلیل لاگ‌های امنیتی، تهدیدات و اطلاعات سیستم</p>
+    </div>
+
+    <div id="contentRoot">
+        <div style="text-align: center; padding: 3rem;">⏳ بارگذاری داده‌ها...</div>
+    </div>
+</div>
+
+<script>
+    // دریافت داده از فلاسک
+    let rawData = {{ res | tojson | safe }};
+
+    console.log("Raw data received:", rawData);
+
+    // تابع برای استخراج JSON از ساختار دیتابیس
+    function extractScanData(data) {
+        // اگر داده آرایه است
+        if (Array.isArray(data) && data.length > 0) {
+            // آرایه نهایی برای ذخیره تمام اسکن‌ها
+            let allScans = [];
+
+            for (let item of data) {
+                // اگر آیتم آرایه است (ساختار دیتابیس)
+                if (Array.isArray(item) && item.length >= 5) {
+                    // عنصر چهارم (index 4)包含 JSON
+                    let jsonStr = item[4];
+                    if (typeof jsonStr === 'string') {
+                        try {
+                            let parsed = JSON.parse(jsonStr);
+                            if (parsed && typeof parsed === 'object') {
+                                // اضافه کردن متادیتا
+                                parsed.db_id = item[0];
+                                parsed.scan_id_db = item[1];
+                                parsed.created_at = item[2];
+                                parsed.username = item[3];
+                                parsed.logs_count = item[6];
+                                allScans.push(parsed);
+                            }
+                        } catch(e) {
+                            console.error("JSON parse error:", e);
+                        }
+                    }
+                }
+                // اگر آیتم خودش شیء است
+                else if (typeof item === 'object' && item !== null) {
+                    allScans.push(item);
+                }
+            }
+
+            if (allScans.length > 0) {
+                return allScans;
+            }
+        }
+
+        return null;
+    }
+
+    const scanDataArray = extractScanData(rawData);
+    console.log("Extracted scans:", scanDataArray);
+
+    // اگر داده وجود داشت، اولین اسکن رو نشون بده
+    let currentData = null;
+    if (scanDataArray && scanDataArray.length > 0) {
+        currentData = scanDataArray[0]; // نمایش جدیدترین اسکن
+    }
+
+    function renderDashboard(data) {
+        const container = document.getElementById('contentRoot');
+
+        if (!data || Object.keys(data).length === 0) {
+            container.innerHTML = `<div class="main-card"><div class="empty-state">📭 داده‌ای یافت نشد</div></div>`;
+            return;
+        }
+
+        const systemInfo = data.system_info || {};
+        const threats = data.threats || [];
+        const suspiciousLogs = data.suspicious_security_logs || [];
+        const activeConnections = data.active_connections || [];
+        const suspiciousProcesses = data.suspicious_processes || [];
+        const stats = data.statistics || {};
+        const recommendations = data.recommendations || [];
+        const scanTime = data.timestamp ? new Date(data.timestamp).toLocaleString('fa-IR') : 'نامشخص';
+        const scanId = data.scan_id || data.scan_id_db || 'نامشخص';
+
+        // برای داده‌های قدیمی که از security_logs استفاده می‌کنند
+        const oldSecurityLogs = data.security_logs || [];
+
+        // آمار
+        const totalThreats = stats.total_threats || threats.length || 0;
+        const criticalThreats = stats.critical_threats || threats.filter(t => t.severity === 'CRITICAL').length || 0;
+        const highThreats = stats.high_threats || threats.filter(t => t.severity === 'HIGH').length || 0;
+        const suspiciousLogsCount = stats.suspicious_logs_found || suspiciousLogs.length || 0;
+
+        const html = `
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number">${systemInfo.hostname || 'نامشخص'}</div>
+                    <div class="stat-label">نام میزبان</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${systemInfo.os || '—'}</div>
+                    <div class="stat-label">سیستم عامل</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${totalThreats}</div>
+                    <div class="stat-label">تهدیدات کشف شده</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${criticalThreats}</div>
+                    <div class="stat-label">تهدید بحرانی</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${highThreats}</div>
+                    <div class="stat-label">تهدید با شدت بالا</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">${stats.firewall_blocks_count || stats.firewall_logs_count || 0}</div>
+                    <div class="stat-label">بلاک فایروال</div>
+                </div>
+            </div>
+
+            <div class="tabs">
+                <button class="tab-btn active" onclick="showTab('threats')">⚠️ تهدیدات</button>
+                <button class="tab-btn" onclick="showTab('logs')">🔍 لاگ‌های مشکوک</button>
+                <button class="tab-btn" onclick="showTab('connections')">🌐 اتصالات شبکه</button>
+                <button class="tab-btn" onclick="showTab('processes')">⚙️ پروسه‌های مشکوک</button>
+                <button class="tab-btn" onclick="showTab('recommendations')">💡 توصیه‌ها</button>
+            </div>
+
+            <!-- تب تهدیدات -->
+            <div id="tab-threats" class="tab-content active">
+                <div class="main-card">
+                    <div class="card-header"><h3>⚠️ تهدیدات شناسایی شده (${threats.length})</h3></div>
+                    <div class="table-wrapper">
+                        ${threats.length > 0 ? `
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>زمان</th>
+                                    <th>نوع تهدید</th>
+                                    <th>شدت</th>
+                                    <th>توضیحات</th>
+                                    <th>MITRE</th>
+                                    <th>Event ID</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${threats.map(t => `
+                                    <tr>
+                                        <td>${t.time || '—'}</td>
+                                        <td>${t.type || 'نامشخص'}</td>
+                                        <td><span class="badge-${t.severity === 'CRITICAL' ? 'critical' : (t.severity === 'HIGH' ? 'high' : 'medium')}">${t.severity || 'MEDIUM'}</span></td>
+                                        <td>${t.desc || '—'}</td>
+                                        <td>${t.mitre || '—'}</td>
+                                        <td>${t.event_id || '—'}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                        ` : `<div class="empty-state">✅ تهدیدی یافت نشد</div>`}
+                    </div>
+                </div>
+            </div>
+
+            <!-- تب لاگ‌های مشکوک -->
+            <div id="tab-logs" class="tab-content">
+                <div class="main-card">
+                    <div class="card-header"><h3>🔍 لاگ‌های مشکوک امنیتی (${suspiciousLogs.length} مورد)</h3></div>
+                    <div class="table-wrapper">
+                        ${suspiciousLogs.length > 0 ? `
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>زمان</th>
+                                    <th>Event ID</th>
+                                    <th>رویداد</th>
+                                    <th>شدت</th>
+                                    <th>MITRE</th>
+                                    <th>خلاصه</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${suspiciousLogs.slice(0, 30).map(log => `
+                                    <tr>
+                                        <td>${log.time || '—'}</td>
+                                        <td>${log.event_id || '—'}</td>
+                                        <td>${log.event_name || '—'}</td>
+                                        <td><span class="badge-${log.severity === 'CRITICAL' ? 'critical' : (log.severity === 'HIGH' ? 'high' : 'medium')}">${log.severity || 'INFO'}</span></td>
+                                        <td>${log.mitre_id || '—'}</td>
+                                        <td style="text-align:right; max-width:350px; white-space:normal;">${(log.summary || '').substring(0, 100)}${(log.summary || '').length > 100 ? '...' : ''}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                        ` : (oldSecurityLogs.length > 0 ?
+                        `<div class="empty-state">📋 ${oldSecurityLogs.length} لاگ معمولی یافت شد (هیچ لاگ مشکوکی شناسایی نشد)</div>` :
+                        `<div class="empty-state">📭 لاگ مشکوکی یافت نشد</div>`)}
+                    </div>
+                </div>
+            </div>
+
+            <!-- تب اتصالات شبکه -->
+            <div id="tab-connections" class="tab-content">
+                <div class="main-card">
+                    <div class="card-header"><h3>🌐 اتصالات شبکه فعال (${activeConnections.length} مورد)</h3></div>
+                    <div class="table-wrapper">
+                        ${activeConnections.length > 0 ? `
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>پروتکل</th>
+                                    <th>پورت محلی</th>
+                                    <th>IP مقصد</th>
+                                    <th>پورت مقصد</th>
+                                    <th>وضعیت</th>
+                                    <th>PID</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${activeConnections.slice(0, 20).map(conn => `
+                                    <tr>
+                                        <td>${conn.proto || '—'}</td>
+                                        <td>${conn.local_port || '—'}</td>
+                                        <td>${conn.foreign_ip || '—'}</td>
+                                        <td>${conn.foreign_port || '—'}</td>
+                                        <td>${conn.state || '—'}</td>
+                                        <td>${conn.pid || '—'}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                        ` : `<div class="empty-state">🌐 اتصال فعالی یافت نشد</div>`}
+                    </div>
+                </div>
+            </div>
+
+            <!-- تب پروسه‌های مشکوک -->
+            <div id="tab-processes" class="tab-content">
+                <div class="main-card">
+                    <div class="card-header"><h3>⚙️ پروسه‌های مشکوک (${suspiciousProcesses.length} مورد)</h3></div>
+                    <div class="table-wrapper">
+                        ${suspiciousProcesses.length > 0 ? `
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>نام پروسه</th>
+                                    <th>PID</th>
+                                    <th>ریسک</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${suspiciousProcesses.map(proc => `
+                                    <tr>
+                                        <td>${proc.name || '—'}</td>
+                                        <td>${proc.pid || '—'}</td>
+                                        <td><span class="badge-${proc.risk === 'HIGH' ? 'high' : 'medium'}">${proc.risk || 'MEDIUM'}</span></td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                        ` : `<div class="empty-state">✅ پروسه مشکوکی یافت نشد</div>`}
+                    </div>
+                </div>
+            </div>
+
+            <!-- تب توصیه‌ها -->
+            <div id="tab-recommendations" class="tab-content">
+                <div class="main-card">
+                    <div class="card-header"><h3>💡 توصیه‌های امنیتی</h3></div>
+                    <div class="recommendations">
+                        ${recommendations.length > 0 ?
+                            recommendations.map(rec => `<div class="recommendation-item">🔹 ${rec}</div>`).join('') :
+                            `<div class="recommendation-item">✅ سیستم در وضعیت مناسب قرار دارد - به نظارت ادامه دهید</div>`
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="scan-time">
+                🆔 شناسه اسکن: ${scanId} | ⏰ زمان اسکن: ${scanTime}
+                ${data.username ? ` | 👤 کاربر: ${data.username}` : ''}
+            </div>
+        `;
+
+        container.innerHTML = html;
+    }
+
+    // تابع تغییر تب
+    window.showTab = function(tabName) {
+        document.querySelectorAll('.tab-content').forEach(tab => {
+            tab.classList.remove('active');
+        });
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.classList.remove('active');
+        });
+
+        document.getElementById(`tab-${tabName}`).classList.add('active');
+        event.target.classList.add('active');
+    }
+
+    if (currentData) {
+        renderDashboard(currentData);
+    } else {
+        document.getElementById('contentRoot').innerHTML = `<div class="main-card"><div class="empty-state">📭 داده‌ای یافت نشد</div></div>`;
+    }
+</script>
+</body>
+</html>
